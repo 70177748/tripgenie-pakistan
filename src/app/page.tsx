@@ -14,13 +14,14 @@ import {
   CheckCircle2,
   Compass,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import {
   BOOKING_CATEGORIES,
   HERO_SCENERY,
   formatPkr,
 } from '@/data/pakistanData';
-import type { PakistanRegion } from '@/types/pakistan';
+import type { PakistanDestination, PakistanRegion } from '@/types/pakistan';
 import { useTripGenie } from '@/context/TripGenieContext';
 
 const REGIONS: PakistanRegion[] = [
@@ -45,6 +46,7 @@ export default function HomePage() {
 
   const [slideIdx, setSlideIdx] = useState(0);
   const [regionFilter, setRegionFilter] = useState<PakistanRegion>('All');
+  const [selectedDestModal, setSelectedDestModal] = useState<PakistanDestination | null>(null);
 
   // AI Quick Trip Generator state
   const [planDestId, setPlanDestId] = useState('hunza');
@@ -401,22 +403,52 @@ export default function HomePage() {
                 </div>
 
                 <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <p className="text-xs text-[var(--tg-text-secondary)] leading-relaxed">
-                    {dest.tagline}
-                  </p>
-                  <div className="pt-3 border-t border-[var(--tg-border)] flex items-center justify-between">
+                  <div className="space-y-2.5">
+                    <p className="text-xs text-[var(--tg-text-secondary)] leading-relaxed">
+                      {dest.tagline}
+                    </p>
+                    {dest.areas && dest.areas.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {dest.areas.slice(0, 3).map((area) => (
+                          <span
+                            key={area.name}
+                            className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-medium"
+                          >
+                            {area.name}
+                          </span>
+                        ))}
+                        {dest.areas.length > 3 && (
+                          <button
+                            onClick={() => setSelectedDestModal(dest)}
+                            className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 font-semibold cursor-pointer hover:underline"
+                          >
+                            +{dest.areas.length - 3} areas
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="pt-3 border-t border-[var(--tg-border)] flex items-center justify-between gap-2">
                     <div>
                       <span className="text-[10px] text-[var(--tg-text-muted)] block">Est. Daily</span>
                       <span className="text-sm font-extrabold text-[var(--tg-text-primary)]">
                         {formatPkr(dest.avgDailyPkr)}
                       </span>
                     </div>
-                    <Link
-                      href={`/bookings?dest=${dest.id}`}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
-                    >
-                      Reserve
-                    </Link>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setSelectedDestModal(dest)}
+                        className="px-3 py-2 rounded-xl surface-card hover:border-emerald-500/50 text-xs font-semibold text-[var(--tg-text-primary)] cursor-pointer transition"
+                      >
+                        Areas
+                      </button>
+                      <Link
+                        href={`/bookings?dest=${dest.id}`}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                      >
+                        Reserve
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -475,6 +507,85 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Destination Areas & Details Modal */}
+      {selectedDestModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setSelectedDestModal(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl my-8 animate-fade-up"
+          >
+            <div className="relative h-56">
+              <img
+                src={selectedDestModal.heroImage}
+                alt={selectedDestModal.name}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+              <button
+                onClick={() => setSelectedDestModal(null)}
+                aria-label="Close areas modal"
+                className="absolute top-4 right-4 p-2 rounded-full bg-slate-950/70 text-white border border-white/15 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <div className="absolute bottom-4 left-6 right-6">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  {selectedDestModal.region} • {selectedDestModal.elevation}
+                </span>
+                <h3 className="text-2xl font-extrabold text-white">{selectedDestModal.name}</h3>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <p className="text-xs sm:text-sm text-[var(--tg-text-secondary)] leading-relaxed">
+                {selectedDestModal.description}
+              </p>
+
+              <div className="space-y-2.5">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-500">
+                  Famous Areas &amp; Sub-Locations in {selectedDestModal.name}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {selectedDestModal.areas.map((area) => (
+                    <div
+                      key={area.name}
+                      className="surface-card rounded-2xl p-3.5 space-y-1 border border-[var(--tg-border)]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[var(--tg-text-primary)]">
+                          {area.name}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold shrink-0">
+                          {area.type}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[var(--tg-text-muted)] leading-relaxed">
+                        {area.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--tg-border)]">
+                <span className="text-xs text-[var(--tg-text-muted)]">
+                  Best Months: <strong className="text-[var(--tg-text-primary)]">{selectedDestModal.bestMonths}</strong>
+                </span>
+                <Link
+                  href={`/bookings?dest=${selectedDestModal.id}`}
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  Reserve in {selectedDestModal.name}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

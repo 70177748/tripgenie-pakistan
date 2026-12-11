@@ -30,6 +30,12 @@ export type BookingStatus =
 
 export type PaymentStatus = 'unpaid' | 'pending_gateway' | 'paid' | 'refunded';
 
+export interface DestinationArea {
+  name: string;
+  type: string;
+  description: string;
+}
+
 export interface PakistanDestination {
   id: string;
   name: string;
@@ -43,6 +49,7 @@ export interface PakistanDestination {
   avgDailyPkr: number;
   rating: number;
   highlights: string[];
+  areas: DestinationArea[];
   lat: number;
   lng: number;
 }
