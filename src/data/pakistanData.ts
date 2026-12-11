@@ -443,7 +443,7 @@ export const BOOKING_CATEGORIES: {
   },
 ];
 
-export const BOOKING_PROVIDERS: BookingProviderOption[] = [
+const CURATED_BOOKING_PROVIDERS: BookingProviderOption[] = [
   {
     id: 'prov-hotel-hunza',
     category: 'hotel',
@@ -886,6 +886,141 @@ export const BOOKING_PROVIDERS: BookingProviderOption[] = [
     availabilityMode: 'reservation_request',
     maxGuests: 10,
   },
+];
+
+function buildMissingProviders(): BookingProviderOption[] {
+  const generated: BookingProviderOption[] = [];
+
+  for (const dest of PAKISTAN_DESTINATIONS) {
+    const primaryArea = dest.areas[0]?.name || dest.name;
+    const secondaryArea = dest.areas[1]?.name || dest.region;
+
+    for (const cat of BOOKING_CATEGORIES) {
+      const exists = CURATED_BOOKING_PROVIDERS.some(
+        (p) => p.destinationId === dest.id && p.category === cat.id
+      );
+      if (exists) continue;
+
+      const templateByCat: Record<
+        BookingCategory,
+        {
+          title: string;
+          providerName: string;
+          pricePkr: number;
+          priceUnit: BookingProviderOption['priceUnit'];
+          highlights: string[];
+          maxGuests: number;
+        }
+      > = {
+        hotel: {
+          title: `${dest.name} Grand Heritage Hotel — ${primaryArea}`,
+          providerName: `${dest.name} Premier Stays`,
+          pricePkr: Math.round(dest.avgDailyPkr * 1.1),
+          priceUnit: 'per night',
+          highlights: [`Located in ${primaryArea}`, 'Breakfast Included', '24/7 Concierge'],
+          maxGuests: 4,
+        },
+        resort: {
+          title: `${dest.name} Serenity Resort — ${secondaryArea}`,
+          providerName: `${dest.region} Resorts`,
+          pricePkr: Math.round(dest.avgDailyPkr * 1.45),
+          priceUnit: 'per night',
+          highlights: ['Scenic View Terrace', 'Family Suites', 'On-Site Dining'],
+          maxGuests: 4,
+        },
+        guest_house: {
+          title: `${primaryArea} Boutique Guest House`,
+          providerName: `${dest.name} Local Hosts`,
+          pricePkr: Math.round(dest.avgDailyPkr * 0.55),
+          priceUnit: 'per night',
+          highlights: ['Warm Local Hospitality', 'Home-Style Breakfast', 'Quiet Neighborhood'],
+          maxGuests: 5,
+        },
+        tour_package: {
+          title: `3-Day ${dest.name} Highlights & ${primaryArea} Tour`,
+          providerName: 'TripGenie Certified Expeditions',
+          pricePkr: Math.round(dest.avgDailyPkr * 1.9),
+          priceUnit: 'per person',
+          highlights: [dest.highlights[0] || primaryArea, 'Private Transport', 'Guided Sightseeing'],
+          maxGuests: 10,
+        },
+        tourist_guide: {
+          title: `Licensed ${dest.name} Cultural & Trail Guide`,
+          providerName: `${dest.region} Guides Guild`,
+          pricePkr: 7500,
+          priceUnit: 'per day',
+          highlights: ['Urdu & English Fluent', 'Local History & Hidden Spots', 'Custom Pacing'],
+          maxGuests: 8,
+        },
+        car_rental: {
+          title: `Private SUV / Sedan with Driver — ${dest.name}`,
+          providerName: 'Pakistan Chauffeur Fleet',
+          pricePkr: 14500,
+          priceUnit: 'per day',
+          highlights: ['Experienced Local Driver', 'A/C & Luggage Space', 'Doorstep Pickup'],
+          maxGuests: 5,
+        },
+        transport: {
+          title: `Executive Intercity Coach & Transfer to ${dest.name}`,
+          providerName: 'TripGenie Express Transfers',
+          pricePkr: 5800,
+          priceUnit: 'per person',
+          highlights: ['Reclining Seats', 'GPS Tracked', 'Refreshments Included'],
+          maxGuests: 16,
+        },
+        adventure: {
+          title: `${dest.name} Guided Outdoor & ${secondaryArea} Excursion`,
+          providerName: `${dest.region} Adventure Club`,
+          pricePkr: 9500,
+          priceUnit: 'per person',
+          highlights: ['Certified Safety Lead', 'Gear Provided', 'Photography Stops'],
+          maxGuests: 8,
+        },
+        camping: {
+          title: `${dest.name} Eco Glamping & Starlit Camp — ${secondaryArea}`,
+          providerName: 'Pakistan Alpine & Nature Camps',
+          pricePkr: 12500,
+          priceUnit: 'per night',
+          highlights: ['Weatherproof Tent / Pod', 'Bonfire Dinner', 'Morning Tea'],
+          maxGuests: 4,
+        },
+        restaurant: {
+          title: `${primaryArea} Signature Traditional Dining Table`,
+          providerName: `${dest.name} Culinary Collective`,
+          pricePkr: 3500,
+          priceUnit: 'per person',
+          highlights: ['Regional Specialties', 'Reserved Family Seating', 'Freshly Prepared'],
+          maxGuests: 10,
+        },
+      };
+
+      const tpl = templateByCat[cat.id];
+      generated.push({
+        id: `prov-auto-${dest.id}-${cat.id}`,
+        category: cat.id,
+        destinationId: dest.id,
+        destinationName: dest.name,
+        title: tpl.title,
+        providerName: tpl.providerName,
+        pricePkr: tpl.pricePkr,
+        priceUnit: tpl.priceUnit,
+        rating: Number((dest.rating - 0.04).toFixed(2)),
+        image: cat.image,
+        highlights: tpl.highlights,
+        cancellationPolicy: 'Free cancellation up to 24 hours before service date.',
+        refundPolicy: '100% refund if cancelled 24 hours prior.',
+        availabilityMode: 'reservation_request',
+        maxGuests: tpl.maxGuests,
+      });
+    }
+  }
+
+  return generated;
+}
+
+export const BOOKING_PROVIDERS: BookingProviderOption[] = [
+  ...CURATED_BOOKING_PROVIDERS,
+  ...buildMissingProviders(),
 ];
 
 export const INITIAL_ARTICLES: TravelArticle[] = [
