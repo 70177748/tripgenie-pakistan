@@ -106,6 +106,7 @@ export default function AdminDashboardPage() {
       avgDailyPkr: destCost,
       rating: 4.9,
       highlights: ['Scenic Viewpoints', 'Local Cuisine', 'Guided Tours'],
+      areas: [],
       lat: 35.5,
       lng: 74.5,
     });
