@@ -254,6 +254,7 @@ export default function AdminDashboardPage() {
                 'Khyber Pakhtunkhwa',
                 'Azad Kashmir',
                 'Punjab',
+                'Sindh',
                 'Islamabad',
                 'Balochistan',
               ].map((r) => (

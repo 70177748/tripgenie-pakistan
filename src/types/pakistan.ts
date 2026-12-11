@@ -3,6 +3,7 @@ export type PakistanRegion =
   | 'Gilgit-Baltistan'
   | 'Khyber Pakhtunkhwa'
   | 'Punjab'
+  | 'Sindh'
   | 'Azad Kashmir'
   | 'Islamabad'
   | 'Balochistan';

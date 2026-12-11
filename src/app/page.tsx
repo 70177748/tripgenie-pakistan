@@ -30,6 +30,7 @@ const REGIONS: PakistanRegion[] = [
   'Khyber Pakhtunkhwa',
   'Azad Kashmir',
   'Punjab',
+  'Sindh',
   'Islamabad',
   'Balochistan',
 ];
