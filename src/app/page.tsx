@@ -48,6 +48,7 @@ export default function HomePage() {
   const [slideIdx, setSlideIdx] = useState(0);
   const [regionFilter, setRegionFilter] = useState<PakistanRegion>('All');
   const [selectedDestModal, setSelectedDestModal] = useState<PakistanDestination | null>(null);
+  const [areaCategoryFilter, setAreaCategoryFilter] = useState<string>('All');
 
   // AI Quick Trip Generator state
   const [planDestId, setPlanDestId] = useState('hunza');
@@ -546,29 +547,54 @@ export default function HomePage() {
                 {selectedDestModal.description}
               </p>
 
-              <div className="space-y-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-500">
-                  Famous Areas &amp; Sub-Locations in {selectedDestModal.name}
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selectedDestModal.areas.map((area) => (
-                    <div
-                      key={area.name}
-                      className="surface-card rounded-2xl p-3.5 space-y-1 border border-[var(--tg-border)]"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[var(--tg-text-primary)]">
-                          {area.name}
-                        </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold shrink-0">
-                          {area.type}
-                        </span>
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-500">
+                    Areas, Malls, Food Points, Hotels &amp; Parks in {selectedDestModal.name}
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {['All', 'Mall', 'Food', 'Hotel', 'Park', 'Heritage'].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setAreaCategoryFilter(cat)}
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition ${
+                          areaCategoryFilter === cat
+                            ? 'bg-emerald-600 text-white'
+                            : 'surface-card text-[var(--tg-text-secondary)]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                  {selectedDestModal.areas
+                    .filter((a) =>
+                      areaCategoryFilter === 'All'
+                        ? true
+                        : areaCategoryFilter === 'Food'
+                        ? a.type.includes('Food') || a.type.includes('Restaurant')
+                        : a.type.toLowerCase().includes(areaCategoryFilter.toLowerCase())
+                    )
+                    .map((area) => (
+                      <div
+                        key={area.name}
+                        className="surface-card rounded-2xl p-3.5 space-y-1 border border-[var(--tg-border)]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[var(--tg-text-primary)]">
+                            {area.name}
+                          </span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold shrink-0">
+                            {area.type}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--tg-text-muted)] leading-relaxed">
+                          {area.description}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-[var(--tg-text-muted)] leading-relaxed">
-                        {area.description}
-                      </p>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
 
