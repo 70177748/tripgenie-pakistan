@@ -369,17 +369,78 @@ export const BOOKING_CATEGORIES: {
   label: string;
   shortDesc: string;
   needsCheckoutDate: boolean;
+  image: string;
 }[] = [
-  { id: 'hotel', label: 'Hotels', shortDesc: 'Verified city & mountain hotels', needsCheckoutDate: true },
-  { id: 'resort', label: 'Resorts', shortDesc: 'Lakeside & alpine luxury resorts', needsCheckoutDate: true },
-  { id: 'guest_house', label: 'Guest Houses', shortDesc: 'Warm local heritage stays', needsCheckoutDate: true },
-  { id: 'tour_package', label: 'Tour Packages', shortDesc: 'Curated multi-day expeditions', needsCheckoutDate: false },
-  { id: 'tourist_guide', label: 'Tourist Guides', shortDesc: 'Licensed local & mountain guides', needsCheckoutDate: true },
-  { id: 'car_rental', label: 'Car Rentals', shortDesc: '4x4 Prados, SUVs & sedans with driver', needsCheckoutDate: true },
-  { id: 'transport', label: 'Transport', shortDesc: 'Executive coaches & intercity transfers', needsCheckoutDate: false },
-  { id: 'adventure', label: 'Adventure Activities', shortDesc: 'Treks, boating, paragliding & rafting', needsCheckoutDate: false },
-  { id: 'camping', label: 'Camping & Glamping', shortDesc: 'Alpine pods & riverside camps', needsCheckoutDate: true },
-  { id: 'restaurant', label: 'Restaurant Requests', shortDesc: 'Scenic rooftop & traditional dining', needsCheckoutDate: false },
+  {
+    id: 'hotel',
+    label: 'Hotels',
+    shortDesc: 'Verified city & mountain hotels',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'resort',
+    label: 'Resorts',
+    shortDesc: 'Lakeside & alpine luxury resorts',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'guest_house',
+    label: 'Guest Houses',
+    shortDesc: 'Warm local heritage stays',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'tour_package',
+    label: 'Tour Packages',
+    shortDesc: 'Curated multi-day expeditions',
+    needsCheckoutDate: false,
+    image: 'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'tourist_guide',
+    label: 'Tourist Guides',
+    shortDesc: 'Licensed local & mountain guides',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'car_rental',
+    label: 'Car Rentals',
+    shortDesc: '4x4 Prados, SUVs & sedans with driver',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'transport',
+    label: 'Transport',
+    shortDesc: 'Executive coaches & intercity transfers',
+    needsCheckoutDate: false,
+    image: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'adventure',
+    label: 'Adventure Activities',
+    shortDesc: 'Treks, boating, paragliding & rafting',
+    needsCheckoutDate: false,
+    image: 'https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'camping',
+    label: 'Camping & Glamping',
+    shortDesc: 'Alpine pods & riverside camps',
+    needsCheckoutDate: true,
+    image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'restaurant',
+    label: 'Restaurant Requests',
+    shortDesc: 'Scenic rooftop & traditional dining',
+    needsCheckoutDate: false,
+    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=80',
+  },
 ];
 
 export const BOOKING_PROVIDERS: BookingProviderOption[] = [

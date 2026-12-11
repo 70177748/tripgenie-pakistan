@@ -2,6 +2,71 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { BOOKING_PROVIDERS } from '@/data/pakistanData';
 
+export async function GET(req: NextRequest) {
+  const email = req.nextUrl.searchParams.get('email');
+  const supabase = createSupabaseAdminClient();
+
+  if (!supabase) {
+    return NextResponse.json({
+      supabaseConfigured: false,
+      reservations: [],
+    });
+  }
+
+  let query = supabase
+    .from('reservations')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (email) {
+    query = query.eq('customer_email', email);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    return NextResponse.json(
+      { supabaseConfigured: true, reservations: [], error: error.message },
+      { status: 500 }
+    );
+  }
+
+  const mapped = (data || []).map((row) => ({
+    id: row.id,
+    bookingRef: row.booking_ref,
+    userId: row.user_id || 'guest',
+    customerName: row.customer_name,
+    customerEmail: row.customer_email,
+    customerPhone: row.customer_phone,
+    category: row.category,
+    providerId: row.provider_id,
+    providerTitle: row.provider_title,
+    providerName: row.provider_name,
+    destinationName: row.destination_name,
+    checkInDate: row.check_in_date,
+    checkOutDate: row.check_out_date || row.check_in_date,
+    guests: row.guests,
+    nightsOrUnits: row.nights_or_units,
+    subtotalPkr: row.subtotal_pkr,
+    serviceFeePkr: row.service_fee_pkr,
+    taxPkr: row.tax_pkr,
+    totalPkr: row.total_pkr,
+    specialRequests: row.special_requests || '',
+    status: row.status,
+    paymentStatus: row.payment_status,
+    paymentGateway: row.payment_gateway || undefined,
+    transactionRef: row.transaction_ref || undefined,
+    cancellationPolicy: row.cancellation_policy || '',
+    refundPolicy: row.refund_policy || '',
+    createdAt: row.created_at,
+  }));
+
+  return NextResponse.json({
+    supabaseConfigured: true,
+    reservations: mapped,
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -76,6 +141,7 @@ export async function POST(req: NextRequest) {
 
     const supabase = createSupabaseAdminClient();
     let persistedToSupabase = false;
+    let supabaseError: string | null = null;
 
     if (supabase) {
       const { error } = await supabase.from('reservations').insert({
@@ -106,17 +172,55 @@ export async function POST(req: NextRequest) {
 
       if (!error) {
         persistedToSupabase = true;
+      } else {
+        supabaseError = error.message;
       }
     }
 
     return NextResponse.json({
       reservation: record,
+      supabaseConfigured: Boolean(supabase),
       persistedToSupabase,
+      supabaseError,
     });
   } catch {
     return NextResponse.json(
       { error: 'Unable to process reservation request.' },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const { bookingRef, status } = await req.json();
+    if (!bookingRef || !status) {
+      return NextResponse.json(
+        { error: 'bookingRef and status are required.' },
+        { status: 400 }
+      );
+    }
+
+    const supabase = createSupabaseAdminClient();
+    let updatedInSupabase = false;
+
+    if (supabase) {
+      const { error } = await supabase
+        .from('reservations')
+        .update({ status })
+        .eq('booking_ref', bookingRef);
+      if (!error) {
+        updatedInSupabase = true;
+      }
+    }
+
+    return NextResponse.json({
+      bookingRef,
+      status,
+      supabaseConfigured: Boolean(supabase),
+      updatedInSupabase,
+    });
+  } catch {
+    return NextResponse.json({ error: 'Unable to update reservation.' }, { status: 500 });
   }
 }
