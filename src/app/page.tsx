@@ -21,8 +21,9 @@ import {
   HERO_SCENERY,
   formatPkr,
 } from '@/data/pakistanData';
-import type { PakistanDestination, PakistanRegion } from '@/types/pakistan';
+import type { BookingCategory, PakistanDestination, PakistanRegion } from '@/types/pakistan';
 import { useTripGenie } from '@/context/TripGenieContext';
+import { BookingsEngine } from '@/components/BookingsEngine';
 
 const REGIONS: PakistanRegion[] = [
   'All',
@@ -49,6 +50,14 @@ export default function HomePage() {
   const [regionFilter, setRegionFilter] = useState<PakistanRegion>('All');
   const [selectedDestModal, setSelectedDestModal] = useState<PakistanDestination | null>(null);
   const [areaCategoryFilter, setAreaCategoryFilter] = useState<string>('All');
+  const [bookingDestFilter, setBookingDestFilter] = useState<string>('all');
+  const [bookingCatFilter, setBookingCatFilter] = useState<BookingCategory | 'all'>('all');
+
+  const jumpToBookings = (destId?: string, categoryId?: BookingCategory) => {
+    if (destId) setBookingDestFilter(destId);
+    if (categoryId) setBookingCatFilter(categoryId);
+    document.getElementById('bookings-engine')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   // AI Quick Trip Generator state
   const [planDestId, setPlanDestId] = useState('hunza');
@@ -304,10 +313,10 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {BOOKING_CATEGORIES.map((cat) => (
-              <Link
+              <button
                 key={cat.id}
-                href={`/bookings?category=${cat.id}`}
-                className="p-3 rounded-2xl border border-[var(--tg-border)] hover:border-emerald-500/60 hover:bg-emerald-500/10 transition group"
+                onClick={() => jumpToBookings(undefined, cat.id)}
+                className="p-3 rounded-2xl border border-[var(--tg-border)] hover:border-emerald-500/60 hover:bg-emerald-500/10 transition group text-left cursor-pointer"
               >
                 <p className="text-xs font-bold text-[var(--tg-text-primary)] group-hover:text-emerald-500">
                   {cat.label}
@@ -315,7 +324,7 @@ export default function HomePage() {
                 <p className="text-[11px] text-[var(--tg-text-muted)] mt-0.5 line-clamp-1">
                   {cat.shortDesc}
                 </p>
-              </Link>
+              </button>
             ))}
           </div>
         </div>
@@ -444,12 +453,12 @@ export default function HomePage() {
                       >
                         Areas
                       </button>
-                      <Link
-                        href={`/bookings?dest=${dest.id}`}
-                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                      <button
+                        onClick={() => jumpToBookings(dest.id)}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer"
                       >
                         Reserve
-                      </Link>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -458,6 +467,13 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Combined 10-Category Online Booking & Reservation Engine */}
+      <BookingsEngine
+        embedded
+        externalDestFilter={bookingDestFilter}
+        externalCategoryFilter={bookingCatFilter}
+      />
 
       {/* Travel Articles & Verified Reviews */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8">
