@@ -19,9 +19,10 @@ export async function POST(req: NextRequest) {
     if (gateway === 'pay_at_property') {
       return NextResponse.json({
         mode: 'pay_at_property',
-        status: 'confirmed_pay_later',
+        status: 'pending_provider_confirmation',
         transactionRef: `PAP-${Date.now().toString().slice(-6)}`,
-        message: 'Reservation request recorded for Pay-at-Property settlement upon provider confirmation.',
+        message:
+          'Pay-at-Property selected. Your reservation request remains Pending until the provider confirms availability.',
       });
     }
 
