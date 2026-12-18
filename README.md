@@ -17,3 +17,7 @@ A Next.js, TypeScript, Tailwind CSS & Supabase travel-planning and 10-category o
    git push -u origin main
    ```
    Then import the repository on [vercel.com/new](https://vercel.com/new) and deploy.
+
+## Author
+
+- **Malaika Nawab**
